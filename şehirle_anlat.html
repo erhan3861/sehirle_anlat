@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>Şehirle Anlat: Kompakt Rehber</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Raleway:wght@300;500;700&family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    /* --- TEMA MOTORU --- */
+    :root {
+      /* Modern Metropol 🏙️ */
+      --bg-color: #f0f2f5;
+      --card-bg: #ffffff;
+      --primary: #2d3436;
+      --accent: #0984e3;
+      --text-main: #2d3436;
+      --text-body: #636e72;
+      --border-color: #dfe6e9;
+      --font-head: 'Outfit', sans-serif;
+      --font-body: 'Raleway', sans-serif;
+      --pattern: radial-gradient(#b2bec3 1px, transparent 1px);
+      --shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    /* Tarihi Doku 🕌 */
+    body[data-theme="historic"] {
+      --bg-color: #fdf5e6;
+      --card-bg: #fff8e1;
+      --primary: #5d4037;
+      --accent: #d35400;
+      --text-main: #3e2723;
+      --text-body: #5d4037;
+      --border-color: #d7ccc8;
+      --font-head: 'Cinzel', serif;
+      --font-body: 'Playfair Display', serif;
+      --pattern: repeating-linear-gradient(45deg, #fae5d3 0px, #fae5d3 1px, transparent 1px, transparent 10px);
+    }
+
+    /* Yeşil Şehir 🌲 */
+    body[data-theme="nature"] {
+      --bg-color: #e8f5e9;
+      --card-bg: #ffffff;
+      --primary: #1b5e20;
+      --accent: #43a047;
+      --text-main: #1b5e20;
+      --text-body: #33691e;
+      --border-color: #a5d6a7;
+      --font-head: 'Outfit', sans-serif;
+      --pattern: linear-gradient(135deg, #c8e6c9 25%, transparent 25%) -10px 0;
+    }
+
+    /* Sahil Kenti 🌊 */
+    body[data-theme="coast"] {
+      --bg-color: #e0f7fa;
+      --card-bg: #ffffff;
+      --primary: #006064;
+      --accent: #00bcd4;
+      --text-main: #00838f;
+      --text-body: #006064;
+      --border-color: #80deea;
+      --font-head: 'Playfair Display', serif;
+      --pattern: radial-gradient(circle, #b2ebf2 10%, transparent 10%);
+    }
+
+    /* Gece Şehri 🌃 */
+    body[data-theme="night"] {
+      --bg-color: #1e272e;
+      --card-bg: #2f3640;
+      --primary: #f5f6fa;
+      --accent: #9c88ff;
+      --text-main: #f5f6fa;
+      --text-body: #dcdde1;
+      --border-color: #485460;
+      --font-head: 'Outfit', sans-serif;
+      --pattern: radial-gradient(#485460 1px, transparent 1px);
+      --shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+
+    *{ box-sizing:border-box; transition: all 0.3s ease; }
+    
+    body{
+      margin:0; height: 100vh; overflow: hidden; /* Sayfa kaydırmasını engelle */
+      font-family: var(--font-body);
+      color: var(--text-body);
+      background-color: var(--bg-color);
+      background-image: var(--pattern);
+      background-size: 20px 20px;
+      display: flex; flex-direction: column;
+    }
+
+    h1, h2, h3, .btn { font-family: var(--font-head); }
+
+    .wrap{ 
+      width: min(1100px, 96%); margin: 0 auto; 
+      height: 100%; display: flex; flex-direction: column; justify-content: center;
+    }
+
+    /* --- GİRİŞ EKRANI --- */
+    .hero-section{ 
+      text-align: center; padding: 20px; 
+      height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; 
+    }
+    
+    .hero-title{ font-size: clamp(32px, 4vw, 56px); margin: 0; color: var(--primary); font-weight: 900; line-height: 1.1; }
+    .hero-subtitle{ font-size: 18px; color: var(--accent); margin-top: 10px; font-weight: 600; opacity: 0.9; }
+
+    .setup-card{
+      background: var(--card-bg);
+      padding: 30px; border-radius: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border-color);
+      width: 100%; max-width: 500px; margin-top: 30px;
+      text-align: left;
+    }
+
+    .form-group{ margin-bottom: 15px; }
+    .label{ display: block; font-size: 12px; font-weight: 800; color: var(--primary); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; }
+    
+    select, textarea{
+      width: 100%; padding: 12px; border-radius: 10px;
+      background: var(--bg-color); border: 2px solid var(--border-color);
+      color: var(--text-main); font-size: 15px; font-family: inherit; font-weight: 600;
+      outline: none; resize: none;
+    }
+    select:focus, textarea:focus{ border-color: var(--accent); background: var(--card-bg); }
+
+    .launch-btn{
+      width: 100%; padding: 16px; border-radius: 12px;
+      background: var(--accent); color: white;
+      font-size: 16px; font-weight: 700; border: none; cursor: pointer;
+      margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    .launch-btn:hover{ transform: translateY(-2px); filter: brightness(1.1); }
+
+    /* --- SONUÇ EKRANI (DASHBOARD) - NO SCROLL LAYOUT --- */
+    .dashboard{ 
+      display: none; height: 100vh; flex-direction: column; 
+      padding: 10px 0 20px 0; /* Üst ve alt boşluk */
+      animation: fadeIn 0.5s ease-out;
+    }
+    .dashboard.active{ display: flex; }
+    @keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+
+    /* ÜST KONTROL PANELI (Toolbar) */
+    .control-panel {
+      background: var(--card-bg);
+      border-radius: 16px;
+      border: 1px solid var(--border-color);
+      padding: 10px 20px;
+      margin-bottom: 15px;
+      display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+      flex-shrink: 0; /* Küçülmesin */
+    }
+
+    /* Sol Taraf: Geri Dön */
+    .panel-left .back-btn {
+      background: transparent; border: 2px solid var(--border-color); color: var(--text-body);
+      padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 14px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .panel-left .back-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* Orta: Tema Seçici (Kompakt) */
+    .theme-selector { display: flex; gap: 5px; }
+    .theme-btn {
+      width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--border-color);
+      display: grid; place-items: center; cursor: pointer; font-size: 16px; background: var(--bg-color);
+      transition: transform 0.2s;
+    }
+    .theme-btn:hover { transform: scale(1.1); }
+    .theme-btn.active { border-color: var(--accent); background: var(--card-bg); transform: scale(1.1); box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+
+    /* Sağ: İndirme Butonları */
+    .panel-right { display: flex; gap: 10px; }
+    .action-btn {
+      padding: 8px 14px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer;
+      display: flex; align-items: center; gap: 6px; border: none; color: white;
+    }
+    .action-btn.word { background: #2b5797; } /* Word Mavisi */
+    .action-btn.pdf { background: #d32f2f; } /* PDF Kırmızısı */
+    .action-btn:hover { filter: brightness(1.15); transform: translateY(-1px); }
+
+    /* --- ŞEHİR KARTI (EXPORT AREA) --- */
+    /* Kartın ekranın geri kalanını kaplaması için */
+    .preview-container {
+      flex: 1; /* Kalan alanı kapla */
+      overflow: hidden; /* Taşmayı gizle */
+      display: flex; justify-content: center;
+    }
+
+    #exportArea {
+      width: 100%; height: 100%;
+      display: flex; justify-content: center;
+    }
+
+    .city-card{
+      background: var(--card-bg);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border-color);
+      width: 100%; height: 100%; /* Full yükseklik */
+      display: flex; flex-direction: column;
+      position: relative;
+    }
+
+    /* Kapak Görseli (Daha İnce) */
+    .city-cover{
+      height: 140px; flex-shrink: 0; /* Yüksekliği sabitle */
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      position: relative; display: flex; align-items: flex-end; padding: 20px 30px;
+    }
+    .cover-skyline{
+      position: absolute; bottom: 0; left: 0; width: 100%; height: 80%;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%23ffffff' fill-opacity='0.15' d='M0,224L48,213.3C96,203,192,181,288,181.3C384,181,480,203,576,224C672,245,768,267,864,250.7C960,235,1056,181,1152,165.3C1248,149,1344,171,1392,181.3L1440,192L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E");
+      background-size: cover; background-repeat: no-repeat;
+    }
+    
+    .city-header-content { width: 100%; position: relative; z-index: 2; }
+    .city-badge{
+      background: rgba(255,255,255,0.2); backdrop-filter: blur(5px); color: white; padding: 4px 10px; 
+      border-radius: 4px; font-weight: 700; text-transform: uppercase; font-size: 10px; letter-spacing: 1px;
+      display: inline-block; margin-bottom: 5px; border: 1px solid rgba(255,255,255,0.3);
+    }
+    .city-title{
+      font-size: clamp(24px, 3vw, 36px); color: white; margin: 0; 
+      text-shadow: 0 2px 10px rgba(0,0,0,0.2); line-height: 1.1;
+    }
+
+    /* İçerik Gövdesi (Kalan Alan) */
+    .city-body{ 
+      padding: 30px; 
+      flex: 1; /* Kalan tüm alanı kapla */
+      display: flex; flex-direction: column;
+      overflow: hidden; /* Taşma olursa içerde scroll olsun (opsiyonel) */
+    }
+    
+    .city-stamp{
+      position: absolute; top: 20px; right: 20px;
+      width: 70px; height: 70px; border: 3px double var(--accent); border-radius: 50%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: var(--accent); font-weight: 700; font-size: 9px; text-transform: uppercase;
+      transform: rotate(-12deg); opacity: 0.5; pointer-events: none;
+    }
+    .city-stamp span { font-size: 16px; font-weight: 900; }
+
+    /* Metin Alanı (Scrollable if needed) */
+    .content-scroll-wrapper {
+      flex: 1; /* Dikeyde kalan alanı al */
+      overflow-y: auto; /* Çok uzun metin olursa kaydır */
+      padding-right: 10px; /* Scrollbar için boşluk */
+    }
+    
+    .content-area{
+      column-count: 2; column-gap: 40px; column-rule: 1px solid var(--border-color);
+      text-align: justify; color: var(--text-body); font-size: 15px; line-height: 1.6;
+    }
+    .content-area::first-letter {
+      font-size: 3.5em; float: left; margin-right: 10px; margin-top: -8px;
+      color: var(--accent); font-family: var(--font-head); font-weight: 700; line-height: 1;
+    }
+
+    @media (max-width: 768px) { 
+      .content-area { column-count: 1; column-rule: none; } 
+      .control-panel { flex-wrap: wrap; gap: 10px; justify-content: center; }
+      .panel-left, .panel-right { width: 100%; justify-content: center; display: flex; }
+    }
+
+    .city-footer{
+      margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 15px; flex-shrink: 0;
+      display: flex; justify-content: space-between; font-size: 11px; color: var(--primary); font-weight: 700; opacity: 0.6; text-transform: uppercase;
+    }
+
+    /* Scrollbar Tasarımı */
+    .content-scroll-wrapper::-webkit-scrollbar { width: 6px; }
+    .content-scroll-wrapper::-webkit-scrollbar-track { background: transparent; }
+    .content-scroll-wrapper::-webkit-scrollbar-thumb { background-color: var(--border-color); border-radius: 20px; }
+
+  </style>
+</head>
+<body data-theme="modern">
+
+<div class="wrap">
+
+  <section class="hero-section" id="setupStep">
+    <h1 class="hero-title">Şehirle Anlat 🏙️</h1>
+    <div class="hero-subtitle">Şehrini Seç, Dersini Keşfet.</div>
+
+    <div class="setup-card">
+      <div class="form-group">
+        <label class="label">Şehir</label>
+        <textarea id="cityName" rows="1" placeholder="Örn: Ankara, İstanbul..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="label">Ders & Konu</label>
+        <div style="display:flex; gap:10px;">
+          <select id="lesson"><option>Matematik</option><option>Tarih</option><option>Coğrafya</option></select>
+          <select id="unit"><option>Geometrik Şekiller</option><option>Milli Mücadele</option><option>İklimler</option></select>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label class="label">Sınıf</label>
+        <select id="grade"><option>10. Sınıf</option><option>11. Sınıf</option></select>
+      </div>
+
+      <button class="launch-btn" id="generateBtn">
+        OLUŞTUR 🧭
+      </button>
+    </div>
+  </section>
+
+  <section class="dashboard" id="resultStep">
+    
+    <div class="control-panel">
+      <div class="panel-left">
+        <button class="back-btn" id="newBtn">⬅ Yeni</button>
+      </div>
+      
+      <div class="theme-selector">
+        <button class="theme-btn active" onclick="setTheme('modern')" title="Modern">🏙️</button>
+        <button class="theme-btn" onclick="setTheme('historic')" title="Tarihi">🕌</button>
+        <button class="theme-btn" onclick="setTheme('nature')" title="Doğa">🌲</button>
+        <button class="theme-btn" onclick="setTheme('coast')" title="Sahil">🌊</button>
+        <button class="theme-btn" onclick="setTheme('night')" title="Gece">🌃</button>
+      </div>
+
+      <div class="panel-right">
+        <button class="action-btn word" id="dlWord">Word</button>
+        <button class="action-btn pdf" id="dlPdf">PDF</button>
+      </div>
+    </div>
+
+    <div class="preview-container">
+      <div id="exportArea">
+        <div class="city-card">
+          
+          <div class="city-cover">
+            <div class="cover-skyline"></div>
+            <div class="city-header-content">
+              <div class="city-badge" id="metaInfo">10. Sınıf • Matematik</div>
+              <h2 class="city-title" id="pageTitle">Başlık...</h2>
+            </div>
+          </div>
+
+          <div class="city-body">
+            <div class="city-stamp" id="stampCity">
+              <span>2026</span> REHBER
+            </div>
+
+            <div class="content-scroll-wrapper">
+              <div class="content-area" id="pageContent">
+                </div>
+            </div>
+
+            <div class="city-footer">
+              <span>📍 <span id="footerCity">Şehir</span></span>
+              <span>Şehirle Anlat</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+</div>
+
+<script>
+  // --- AI DATA SİMÜLASYONU ---
+  const DATA = {
+    "meta": {
+      "tool": "Sehirle Anlat",
+      "grade_level": "10",
+      "lesson": "Matematik",
+      "unit": "GEOMETRİK ŞEKİLLER",
+      "city": "Ankara"
+    },
+    "title": {
+      "text": "Ankara’da Geometrik Şekillerle Matematik",
+      "emoji": "🏙️"
+    },
+    "content": {
+      "text": "Ankara’nın mimarisinde ve günlük yaşamında geometrik şekiller sıkça karşımıza çıkar. Örneğin, Ankara Kalesi’nin sur duvarları büyük dikdörtgen ve kare şeklindedir. Parklarda yürürken, yollar ve yürüyüş alanları genellikle paralelkenar ya da üçgen formlarla düzenlenmiştir. Geometrik şekiller matematikte temel konulardan biridir ve çevremizdeki nesneleri anlamamıza yardımcı olur. Daire, kare, dikdörtgen, üçgen gibi şekillerin alan ve çevre hesapları yapılır. Ankara’nın Atatürk Orman Çiftliği içindeki bahçelerde, geometrik şekillerin düzenlenişini gözlemleyerek alan hesapları yapabiliriz. Ayrıca, geometrik şekiller trafik işaretlerinde de karşımıza çıkar; örneğin, üçgen şeklindeki levhalar dikkat ve uyarı anlamındadır. Matematikte bu şekillerin özelliklerini bilmek; mimaride, şehir planlamasında ve günlük hayatta karar vermemize yardımcı olur. Ankara gibi büyük bir şehirde geometrik şekiller sadece matematiksel kavramlar değildir, aynı zamanda şehrin estetik ve işlevsel tasarımında da yer alır. Bu yüzden GEOMETRİK ŞEKİLLER ünitesi, Ankara’nın yaşamında somut şekilde var olur ve günlük örneklerle daha kolay anlaşılır.",
+      "emoji": ""
+    }
+  };
+
+  // Tema Motoru
+  function setTheme(themeName) {
+    document.body.setAttribute('data-theme', themeName);
+    document.querySelectorAll('.theme-btn').forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+  }
+
+  const setupStep = document.getElementById('setupStep');
+  const resultStep = document.getElementById('resultStep');
+  const generateBtn = document.getElementById('generateBtn');
+  const newBtn = document.getElementById('newBtn');
+
+  // Oluştur Butonu
+  generateBtn.addEventListener('click', () => {
+    // Veriyi Doldur
+    document.getElementById('metaInfo').innerText = `${DATA.meta.grade_level}. Sınıf • ${DATA.meta.lesson}`;
+    document.getElementById('pageTitle').innerText = DATA.title.text;
+    document.getElementById('pageContent').innerHTML = DATA.content.text;
+    document.getElementById('footerCity').innerText = DATA.meta.city;
+    document.getElementById('stampCity').innerHTML = `<span>2026</span>${DATA.meta.city.substring(0,8).toUpperCase()}`;
+
+    // Geçiş Yap
+    setupStep.style.display = 'none';
+    resultStep.classList.add('active');
+    
+    // Konfeti
+    confetti({ particleCount: 80, spread: 60, origin: { y: 0.6 } });
+  });
+
+  // Yeni Butonu
+  newBtn.addEventListener('click', () => {
+    resultStep.classList.remove('active');
+    setupStep.style.display = 'flex';
+  });
+
+  // --- PDF İNDİRME ---
+  document.getElementById('dlPdf').addEventListener('click', function() {
+    const element = document.getElementById('exportArea'); // Sadece kartı al
+    const btn = this;
+    btn.innerText = '⏳';
+
+    const opt = {
+      margin: 0,
+      filename: `Sehirle_Anlat_${DATA.meta.city}.pdf`,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2, useCORS: true },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' } // Yatay A4 daha iyi sığar bu düzene
+    };
+
+    html2pdf().set(opt).from(element).save().then(() => btn.innerText = 'PDF');
+  });
+
+  // --- WORD İNDİRME (Kapatma Etiketsiz) ---
+  document.getElementById('dlWord').addEventListener('click', function() {
+    const style = getComputedStyle(document.body);
+    const primary = style.getPropertyValue('--primary').trim();
+    const bg = style.getPropertyValue('--card-bg').trim().replace('rgba','rgb').replace(/,\s*[\d\.]+\)$/, ')');
+
+    const header = `
+      <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+      <head><meta charset='utf-8'><title>Şehirle Anlat</title>
+      <style>
+        body { font-family: 'Times New Roman', serif; }
+        .city-card { border: 2px solid ${primary}; padding: 20px; background: ${bg}; }
+        .city-title { font-size: 24px; color: ${primary}; font-weight: bold; border-bottom: 2px solid ${primary}; margin-bottom:15px; }
+        .content-area { font-size: 14px; line-height: 1.5; text-align: justify; }
+      </style>
+      </head><body>
+    `;
+
+    const content = document.getElementById("exportArea").innerHTML;
+    const footer = ""; 
+
+    const blob = new Blob(['\ufeff', header + content + footer], { type: 'application/msword' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `Sehirle_Anlat_${DATA.meta.city}.doc`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  });
+
+</script>
+</body>
+</html>
